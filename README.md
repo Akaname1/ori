@@ -6,19 +6,23 @@ Ori è il prototipo di un assistente virtuale per chi studia all'Università di 
 
 ## Provarlo
 
-Apri `index.html` con un doppio clic: si apre nel browser e non serve installare nulla.
+Ori è online su https://akaname1.github.io/ori/ (senza IA).
+
+Sul computer apri `index.html` con un doppio clic: si apre nel browser e non serve installare nulla.
 
 In VS Code, con l'estensione **Live Server**, fai clic destro su `index.html` e scegli *Open with Live Server*. La pagina si aggiorna da sola a ogni modifica salvata.
 
 ## Metterlo online
 
-Con GitHub Pages è gratis:
+Il sito usa GitHub Pages, che è gratis. Per rifarlo da zero:
 
 1. Su GitHub crea un repository pubblico, per esempio `ori`.
-2. Con *Add file → Upload files* carica `index.html` e `README.md`, poi conferma con *Commit changes*.
+2. Con *Add file → Upload files* carica `index.html`, `anteprima.png` e `README.md`, poi conferma con *Commit changes*.
 3. In *Settings → Pages* scegli *Deploy from a branch*, `main` e `/ (root)`, e salva.
 
-Dopo qualche minuto il sito è su `https://NOMEUTENTE.github.io/ori/`. Per aggiornarlo, carica di nuovo `index.html`.
+Dopo qualche minuto il sito è su `https://NOMEUTENTE.github.io/ori/`. Per aggiornarlo, carica di nuovo i file cambiati.
+
+`anteprima.png` è l'immagine che si vede quando si condivide il link. Se il sito cambia indirizzo, aggiorna `og:url` e `og:image` all'inizio di `index.html`.
 
 La pagina non scarica nulla da altri siti: carattere e icona sono dentro il file. Senza IA le domande restano nel browser di chi le scrive.
 
