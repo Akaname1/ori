@@ -3,6 +3,7 @@
 <title>Ori per L'Orientale</title>
 <meta name="claude:search" content="Prototipo non ufficiale di un chatbot per studenti universitari: si scrive una domanda nel campo in alto o alla mascotte studente in basso a destra e si apre una chat con IA che risponde su esami, tasse, piano di studi, borse, laurea e uffici e rimanda alle pagine giuste del sito. Mostra le prossime scadenze, da aggiungere al calendario, e si usa in italiano o in inglese. Pagina granata e bianca con una grande rosa dei venti. Assistente virtuale, help desk, FAQ bot.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Chiedi a Ori quando scadono le tasse, come si prenota un esame o a chi scrivere all'Orientale di Napoli. Prototipo non ufficiale, in italiano e in inglese.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
@@ -47,11 +48,13 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .ask{background:#741026;color:#fff;border:0;font-weight:700;font-size:18px;padding:0 24px;min-height:48px;border-radius:5px}
 .ask:hover{background:#5a0b1d}
 /* la rosa comincia sempre dopo il testo, largo al massimo 540px */
+.bg{position:absolute;inset:0;width:100%;height:100%}
 .rose{position:absolute;left:max(100vw - 600px,max(0px,50vw - 620px) + max(5vw,16px) + 525px);top:50%;width:720px;height:720px;transform:translateY(-50%)}
 @media(max-width:640px){.hero .wrap{align-content:start;padding-block:78px 290px;min-height:0}.rose{width:520px;height:520px;left:auto;right:-110px;top:auto;bottom:-260px;transform:none}}
 </style>
 <header class="hero">
-<svg class="rose" viewBox="-240 -240 480 480" aria-hidden="true">
+<canvas class="bg" width="1" height="1" aria-hidden="true"></canvas><canvas class="rose" aria-hidden="true"></canvas>
+<template id="rosa"><svg viewBox="-240 -240 480 480">
 <defs><g id="r"><path d="M0 0V-176L-34-34Z" fill="#5a0b1d"/><path d="M0 0V-176L34-34Z" fill="#fff"/></g>
 <g id="d"><path d="M0 0V-118L-24-24Z" fill="#741026"/><path d="M0 0V-118L24-24Z" fill="#d98e94"/></g></defs>
 <circle r="214" fill="#8a222c"/><circle r="192" fill="#a22e37"/><circle r="192" fill="none" stroke="#d98e94" stroke-width="2"/>
@@ -60,7 +63,7 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <use href="#r"/><use href="#r" transform="rotate(180)"/><use href="#r" transform="rotate(270)"/>
 <g transform="rotate(90)"><path d="M0 0V-212L-38-38Z" fill="#145f59"/><path d="M0 0V-212L38-38Z" fill="#5fd0c6"/></g>
 <circle r="17" fill="#fff"/><circle r="8" fill="#741026"/>
-</svg>
+</svg></template>
 <button class="lang" data-lang>English</button><div class="wrap"><div>
 <h1 data-i="h">Ciao, sono Ori. Ti aiuto a orientarti all'Orientale</h1>
 <p data-i="p">Chiedimi dove si prenota un esame, quando scadono le tasse o a chi scrivere. Ti rispondo e ti porto alla pagina giusta.</p>
@@ -106,13 +109,13 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #fab{position:fixed;right:22px;bottom:22px;z-index:5;display:flex;flex-direction:row-reverse;align-items:center;background:var(--red);color:#fff;border:0;border-radius:42px;padding:0;font-weight:700;font-size:18px;box-shadow:0 6px 22px #0005}
 #fab>[data-i]{display:none;padding:0 14px 0 24px}
 @media(hover:hover){#fab:hover>[data-i]{display:block}}#fab:focus-visible>[data-i]{display:block}
-.face{display:block;flex:none;width:44px;height:44px;border-radius:50%;background:#fff;overflow:hidden}.face svg{display:block;width:100%;height:100%}
+.face{display:block;flex:none;width:44px;height:44px;border-radius:50%;background:#fff;overflow:hidden;position:relative}.face canvas{position:absolute;inset:0;width:100%;height:100%}
 #fab .face{width:84px;height:84px;border:3px solid var(--red)}
 @media(max-width:640px){#fab{right:14px;bottom:14px}#fab .face{width:72px;height:72px}}
-.arm{transform-box:view-box;transform-origin:26px 24px}
+.arm{transform-origin:78.3% 73.9%}
 .hi .arm{animation:wave 1.4s ease-in-out 2}#fab:hover .arm{animation:wave 1.2s ease-in-out infinite}
 @keyframes wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-20deg)}40%,80%{transform:rotate(12deg)}}
-.think .dots circle{animation:blink 1.2s infinite}.think .dots circle:nth-child(2){animation-delay:.2s}.think .dots circle:nth-child(3){animation-delay:.4s}
+.dot{animation:blink 1.2s infinite}.dot+.dot{animation-delay:.2s}.dot+.dot+.dot{animation-delay:.4s}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
 #bubble{position:fixed;right:22px;bottom:120px;z-index:5;display:flex;align-items:center;gap:4px;max-width:260px;background:#fff;color:#2f2a2b;border:2px solid var(--red);border-radius:16px;padding:6px 4px 6px 16px;font-weight:600;box-shadow:0 6px 22px #0004;animation:pop .35s ease-out}
 #bubble::after{content:"";position:absolute;right:32px;bottom:-10px;width:16px;height:16px;background:#fff;border:solid var(--red);border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -394,8 +397,23 @@ ${m==='hi'?`<path d="M-11-8Q-8-12-5-8M5-8Q8-12 11-8" fill="none" stroke="${INK}"
 <g fill="none" stroke="#741026" stroke-width="2"><circle cx="-8" cy="-9" r="7"/><circle cx="8" cy="-9" r="7"/><path d="M-1-10h2M-15-10-20-12M15-10 20-12"/></g>
 ${m==='hi'?'<path d="M-7 2Q0 11 7 2Z" fill="#741026"/>':m==='think'?'<circle cx="2" cy="5" r="2.2" fill="#741026"/>':`<path d="M-6 3Q0 8 6 3" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`}
 ${m==='hi'?`<g class="arm"><path d="M26 26 37-2" stroke="#a22e37" stroke-width="11" stroke-linecap="round"/><circle cx="38" cy="-7" r="6.5" fill="${SK}"/></g>`:''}
-${m==='think'?'<g class="dots" fill="#19776f"><circle cx="28" cy="-14" r="2.6"/><circle cx="34" cy="-14" r="2.6"/><circle cx="40" cy="-14" r="2.6"/></g>':''}</svg>`;
-const putFace=(e,m)=>{e.className='face '+m;e.innerHTML=face(m)};
+${m==='think'?'<g class="dot"><circle cx="28" cy="-14" r="2.6" fill="#19776f"/></g><g class="dot"><circle cx="34" cy="-14" r="2.6" fill="#19776f"/></g><g class="dot"><circle cx="40" cy="-14" r="2.6" fill="#19776f"/></g>':''}</svg>`;
+// Il tema scuro di Samsung Internet ricolora gli SVG e rovina i disegni: li copiamo su canvas, che lascia com'è.
+// draw2 capisce solo ciò che serve qui: path, circle, rect, g, use, transform="rotate(...)".
+const draw2=(cv,svg,node,px)=>{const n=(e,a)=>+e.getAttribute(a)||0,[x,y,w]=svg.getAttribute('viewBox').split(' ').map(Number),c=cv.getContext('2d');
+ cv.width=cv.height=px;c.scale(px/w,px/w);c.translate(-x,-y);
+ const walk=(e,up)=>{const t=e.tagName.toLowerCase();if(t==='defs')return;const g={...up};for(const k of['fill','stroke','stroke-width'])if(e.hasAttribute(k))g[k]=e.getAttribute(k);
+  c.save();const r=/rotate\((-?[\d.]+)/.exec(e.getAttribute('transform')||'');if(r)c.rotate(r[1]*Math.PI/180);if(e.hasAttribute('opacity'))c.globalAlpha*=n(e,'opacity');
+  if(t==='use')walk(svg.querySelector(e.getAttribute('href')),g);
+  else if(t==='g'||t==='svg'){for(const k of e.children)if(!k.classList.length)walk(k,g)}
+  else{const p=t==='path'?new Path2D(e.getAttribute('d')):new Path2D();if(t==='circle')p.arc(n(e,'cx'),n(e,'cy'),n(e,'r'),0,7);if(t==='rect'){const q=[n(e,'x'),n(e,'y'),n(e,'width'),n(e,'height')];p.roundRect?p.roundRect(...q,n(e,'rx')):p.rect(...q)}
+   if(g.fill!=='none'){c.fillStyle=g.fill||'#000';c.fill(p)}
+   if(g.stroke){c.strokeStyle=g.stroke;c.lineWidth=g['stroke-width']||1;c.lineCap=e.getAttribute('stroke-linecap')||'butt';c.setLineDash((e.getAttribute('stroke-dasharray')||'').split(' ').filter(Boolean).map(Number));c.stroke(p)}}
+  c.restore()};walk(node,{})};
+const dpr=()=>Math.min(3,Math.max(2,window.devicePixelRatio||1));
+const putFace=(e,m)=>{e.className='face '+m;const t=el('template');t.innerHTML=face(m);const svg=t.content.firstElementChild;
+ e.replaceChildren(...[svg,...svg.querySelectorAll('g[class]')].map(k=>{const cv=el('canvas',k===svg?'':k.getAttribute('class'));cv.setAttribute('aria-hidden','true');draw2(cv,svg,k,Math.round((e.id==='fface'?84:44)*dpr()));return cv}))};
+{const h=$('.hero .bg').getContext('2d');h.fillStyle='#a22e37';h.fillRect(0,0,1,1);const r=$('.rose'),v=$('#rosa').content.firstElementChild,go=()=>draw2(r,v,v,Math.min(1800,Math.round(r.offsetWidth*dpr())));go();matchMedia('(max-width:640px)').onchange=go}
 const msg=mood=>{const m=el('div','ori'),f=el('span'),c=el('div');putFace(f,mood);m.append(f,c);return[m,c,f]};
 let bubOff=false;const bub=$('#bubble'),hideBub=()=>{bub.hidden=bubOff=true;try{sessionStorage.setItem('ori-bub','1')}catch{}};
 

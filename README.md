@@ -71,3 +71,5 @@ Da verificare: regole dei singoli corsi di laurea, salto d'appello, soglie di 40
 ## Aspetto
 
 Colori e carattere seguono il sito dell'ateneo: granata `#a22e37`, bordeaux `#741026`, verde acqua `#2ea299`, carattere Titillium Web (licenza SIL OFL 1.1, incorporato in `index.html`). La mascotte è uno studente disegnato apposta per Ori. Non usa il logo dell'università.
+
+Mascotte, rosa dei venti e rosso della testata sono disegnati su `canvas` dalla funzione `draw2`, perché il tema scuro di Samsung Internet ricolora gli SVG. I disegni si modificano ancora come SVG, in `face` e in `<template id="rosa">`.
