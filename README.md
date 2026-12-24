@@ -6,11 +6,11 @@ Ori è il prototipo di un assistente virtuale per chi studia all'Università di 
 
 ## Provarlo
 
-Ori è online su https://akaname1.github.io/ori/ (senza IA).
+Ori è online su https://akaname1.github.io/ori/.
 
 Sul computer apri `index.html` con un doppio clic: si apre nel browser e non serve installare nulla.
 
-In VS Code, con l'estensione **Live Server**, fai clic destro su `index.html` e scegli *Open with Live Server*. La pagina si aggiorna da sola a ogni modifica salvata.
+In VS Code, con l'estensione **Live Server**, fai clic destro su `index.html` e scegli *Open with Live Server*. La pagina si aggiorna da sola a ogni modifica salvata. Sul computer Ori risponde senza IA, perché il programma di Cloudflare accetta solo le domande del sito pubblico.
 
 ## Metterlo online
 
@@ -24,16 +24,34 @@ Dopo qualche minuto il sito è su `https://NOMEUTENTE.github.io/ori/`. Per aggio
 
 `anteprima.png` è l'immagine che si vede quando si condivide il link. Se il sito cambia indirizzo, aggiorna `og:url` e `og:image` all'inizio di `index.html`.
 
-La pagina non scarica nulla da altri siti: carattere e icona sono dentro il file. Senza IA le domande restano nel browser di chi le scrive.
+La pagina non scarica nulla da altri siti: carattere e icona sono dentro il file. Senza IA le domande restano nel browser di chi le scrive. Con l'IA di Cloudflare vengono inviate a Cloudflare, e la pagina lo dice da sola nella home e sotto la chat.
 
 Date e importi valgono per il 2026/27: vanno ricontrollati ogni anno accademico.
 
 ## Come risponde
 
-- **Con l'IA:** funziona solo nella versione pubblicata su claude.ai, dove Claude fornisce il modello. Ori riceve le informazioni salvate nella pagina e risponde solo a partire da quelle.
-- **Senza IA:** quando apri il file sul computer o lo pubblichi altrove, Ori cerca tra le informazioni salvate e mostra le frasi più vicine alla domanda, con i link. Il pulsante *Mostra tutto* apre la scheda completa.
+- **Con l'IA su claude.ai:** il modello è Claude, usato con l'account di chi apre la pagina.
+- **Con l'IA sul sito pubblico:** il modello è quello gratuito di Cloudflare. Come funziona e come si rifà è spiegato sotto.
+- **Senza IA:** quando apri il file sul computer, quando la quota del giorno è finita o quando l'IA non risponde, Ori cerca tra le informazioni salvate e mostra le frasi più vicine alla domanda, con i link. Il pulsante *Mostra tutto* apre la scheda completa.
 
-Per avere l'IA su un sito qualsiasi serve un piccolo server che tenga la chiave dell'IA. La chiave non va mai messa in questa pagina.
+In tutti i casi Ori usa solo le informazioni salvate nella pagina.
+
+## L'IA gratuita di Cloudflare
+
+È già attiva sul sito pubblico. Per rifarla da zero serve un account Cloudflare gratuito. Il programma da copiare è `cloudflare/worker.js`: non contiene chiavi, quindi può stare nel repository.
+
+1. Nel pannello di Cloudflare, in *Workers & Pages*, crea un Worker e sostituisci il suo codice con quello di `cloudflare/worker.js`.
+2. Nelle impostazioni del Worker aggiungi un collegamento (*binding*) di tipo *Workers AI* con nome `AI`.
+3. Copia l'indirizzo del Worker in `index.html`, nella riga che comincia con `const WORKER=`, e carica di nuovo la pagina su GitHub.
+
+Per spegnere l'IA scrivi `const WORKER='';` e carica di nuovo la pagina.
+
+- **Quota:** 10.000 neuroni gratuiti al giorno. Nelle prove una domanda ne ha usati circa 26, quindi bastano per quasi 400 domande al giorno. Con il piano gratuito, quando finiscono l'IA si ferma senza addebiti e Ori torna alla ricerca nelle schede. Passando a un piano a pagamento questo limite non vale più.
+- **Schede inviate:** con ogni domanda partono le 6 schede più vicine, più fino a 3 legate alla domanda precedente. Se non ne trova nessuna, Ori le invia tutte.
+- **Abusi:** il programma risponde solo a `https://akaname1.github.io` e accetta circa 20 domande al minuto dalla stessa rete. Se il sito cambia indirizzo, aggiorna `SITE` in `worker.js`. Chi sa programmare può aggirare questi limiti: può consumare la quota del giorno ma, con il piano gratuito, non creare spese.
+- **Modello:** Gemma 4 26B, scelto dopo un confronto con altri modelli gratuiti sulle domande più difficili. Si cambia nella riga `MODEL` di `worker.js`.
+- **Controlli:** il modello scrive prima un confronto tra la domanda e la scheda, che la pagina nasconde, e poi la risposta. Se la domanda contiene un ISEE, gli importi delle tasse li calcola la pagina con la tabella `FASCE`. Sotto ogni risposta *Leggi la scheda* mostra il testo originale.
+- **Limiti:** è un modello piccolo e può sbagliare o tralasciare un dettaglio, anche su date e importi.
 
 ## Scadenze nel calendario
 
@@ -51,6 +69,7 @@ Per avere l'IA su un sito qualsiasi serve un piccolo server che tenga la chiave 
 | `DUE` | Le scadenze mostrate in alto: data, testo, domanda collegata. Quelle entro 7 giorni sono evidenziate |
 | `EN`, `T` | I testi dell'interfaccia in inglese e in italiano |
 | `TR` | Le parole inglesi tradotte in italiano per la ricerca senza IA |
+| `FASCE` | Gli importi delle tasse per fascia di ISEE, usati dal calcolo per l'IA. Devono coincidere con la scheda *Tasse: importi*; bollo e tassa regionale sono poche righe sotto, in `conto` |
 | `face` | Il disegno della mascotte, con tre espressioni: `hi`, `think`, `ok` |
 
 Ogni scheda ha il testo in italiano e, subito sotto, quello in inglese: se cambi una data o un importo, cambialo in tutti e due. Se l'inglese manca, Ori mostra la scheda in italiano e lo dice.
