@@ -32,7 +32,7 @@ Date e importi valgono per il 2026/27: vanno ricontrollati ogni anno accademico.
 
 - **Con l'IA su claude.ai:** il modello è Claude, usato con l'account di chi apre la pagina.
 - **Con l'IA sul sito pubblico:** il modello è quello gratuito di Cloudflare. Come funziona e come si rifà è spiegato sotto.
-- **Senza IA:** quando apri il file sul computer, quando la quota del giorno è finita o quando l'IA non risponde, Ori cerca tra le informazioni salvate e mostra le frasi più vicine alla domanda, con i link. Il pulsante *Mostra tutto* apre la scheda completa.
+- **Senza IA:** quando apri il file sul computer, quando la quota del giorno è finita o quando l'IA non risponde, Ori cerca tra le informazioni salvate e mostra le frasi più vicine alla domanda, con i link. Il pulsante *Mostra tutto* apre la scheda completa. Se la domanda contiene un ISEE o la data in cui si paga la prima rata, mostra subito l'importo già calcolato. Se l'IA è solo occupata, prima di passare alle schede Ori riprova una volta, dopo poco più di un secondo.
 
 In tutti i casi Ori usa solo le informazioni salvate nella pagina e segue la lingua della domanda, anche se la pagina è nell'altra lingua.
 
