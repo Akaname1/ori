@@ -34,7 +34,7 @@ Date e importi valgono per il 2026/27: vanno ricontrollati ogni anno accademico.
 - **Con l'IA sul sito pubblico:** il modello è quello gratuito di Cloudflare. Come funziona e come si rifà è spiegato sotto.
 - **Senza IA:** quando apri il file sul computer, quando la quota del giorno è finita o quando l'IA non risponde, Ori cerca tra le informazioni salvate e mostra le frasi più vicine alla domanda, con i link. Il pulsante *Mostra tutto* apre la scheda completa.
 
-In tutti i casi Ori usa solo le informazioni salvate nella pagina.
+In tutti i casi Ori usa solo le informazioni salvate nella pagina e segue la lingua della domanda, anche se la pagina è nell'altra lingua.
 
 ## L'IA gratuita di Cloudflare
 
@@ -50,7 +50,7 @@ Per spegnere l'IA scrivi `const WORKER='';` e carica di nuovo la pagina.
 - **Schede inviate:** con ogni domanda partono le 6 schede più vicine, più fino a 3 legate alla domanda precedente. Se non ne trova nessuna, Ori le invia tutte.
 - **Abusi:** il programma risponde solo a `https://akaname1.github.io` e accetta circa 20 domande al minuto dalla stessa rete. Se il sito cambia indirizzo, aggiorna `SITE` in `worker.js`. Chi sa programmare può aggirare questi limiti: può consumare la quota del giorno ma, con il piano gratuito, non creare spese.
 - **Modello:** Gemma 4 26B, scelto dopo un confronto con altri modelli gratuiti sulle domande più difficili. Si cambia nella riga `MODEL` di `worker.js`.
-- **Controlli:** il modello scrive prima un confronto tra la domanda e la scheda, che la pagina nasconde, e poi la risposta. Se la domanda contiene un ISEE, gli importi delle tasse li calcola la pagina con la tabella `FASCE`. Sotto ogni risposta *Leggi la scheda* mostra il testo originale.
+- **Controlli:** il modello scrive prima un confronto tra la domanda e la scheda, che la pagina nasconde, e poi la risposta. Due conti li fa la pagina, perché il modello può confondersi: gli importi delle tasse se la domanda contiene un ISEE (tabella `FASCE`) e la mora sulla prima rata se la domanda dice quando si paga (tabella `MORE`). Sotto ogni risposta *Leggi la scheda* mostra il testo originale.
 - **Limiti:** è un modello piccolo e può sbagliare o tralasciare un dettaglio, anche su date e importi.
 
 ## Scadenze nel calendario
@@ -70,6 +70,7 @@ Per spegnere l'IA scrivi `const WORKER='';` e carica di nuovo la pagina.
 | `EN`, `T` | I testi dell'interfaccia in inglese e in italiano |
 | `TR` | Le parole inglesi tradotte in italiano per la ricerca senza IA |
 | `FASCE` | Gli importi delle tasse per fascia di ISEE, usati dal calcolo per l'IA. Devono coincidere con la scheda *Tasse: importi*; bollo e tassa regionale sono poche righe sotto, in `conto` |
+| `MORE` | La mora sulla prima rata per data di pagamento. Deve coincidere con la scheda *Tasse: scadenze* |
 | `face` | Il disegno della mascotte, con tre espressioni: `hi`, `think`, `ok` |
 
 Ogni scheda ha il testo in italiano e, subito sotto, quello in inglese: se cambi una data o un importo, cambialo in tutti e due. Se l'inglese manca, Ori mostra la scheda in italiano e lo dice.
